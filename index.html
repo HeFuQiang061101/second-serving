@@ -98,11 +98,20 @@ input:focus,select:focus{outline:2px solid #9ccb86;border-color:transparent}
 .idea{background:var(--lime);color:#2c5a3c}
 .cancel{background:transparent;color:var(--muted);border:1.5px solid var(--line);padding:10px 13px}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 16px;background:var(--card);border:1.5px dashed var(--line);border-radius:22px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+.cols>.panel{display:flex;flex-direction:column}
+#mealSec .cols{grid-template-columns:1.12fr .88fr}
+#addPanel>p:last-child{margin-top:auto!important;padding-top:22px}
+#addPanel label{margin:17px 0 7px}
+#addPanel input[type=text],#addPanel input[type=number],#addPanel select{padding:14px 15px}
+#addPanel .checks span{padding:9px 15px}
+#mealOut #cookedBtn{margin-top:auto}
+#mealOut ol{margin-bottom:14px}
+.cols>.panel>form,.cols>.panel .grow{flex:1}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--shadow)}
 .panel h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
 .panel .sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
-label{display:block;font-size:13px;font-weight:750;margin:15px 0 6px}
+label{display:block;font-size:13px;font-weight:750;margin:11px 0 5px}
 .panel input[type=text],.panel input[type=number],.panel select{width:100%;border-radius:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
@@ -116,7 +125,10 @@ label{display:block;font-size:13px;font-weight:750;margin:15px 0 6px}
 .pick button{background:#fff;border:1.5px solid var(--line);font-weight:650;padding:8px 14px;font-size:14px}
 .pick button.on{background:var(--green);border-color:var(--green);color:#fff}
 .pick button small{opacity:.75;font-weight:700}
-#mealOut{margin-top:16px;background:linear-gradient(160deg,#f2f7e7,#e9f2d8);border:1px solid #d4e3ba;border-radius:18px;padding:19px;line-height:1.6;display:none}
+#mealOut{margin-top:16px;background:linear-gradient(160deg,#f2f7e7,#e9f2d8);border:1px solid #d4e3ba;border-radius:18px;padding:19px;line-height:1.6;flex:1;display:flex;flex-direction:column;justify-content:flex-start}
+#mealOut .hint{color:var(--muted);font-size:14px;margin:0}
+#mealOut .balance{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#mealOut .balance span{background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:800;color:#2c5a3c}
 #mealOut h3{margin:0 0 5px;font-size:19px;letter-spacing:-.015em}
 #mealOut ol{margin:10px 0;padding-left:21px}
 #mealOut li{margin:5px 0}
@@ -168,7 +180,7 @@ dialog::backdrop{background:rgba(30,43,28,.45);backdrop-filter:blur(4px)}
 .tag.safety{background:#fbe1da;color:#a93420}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}button:hover{transform:none}}
 @media(max-width:920px){
-  nav{display:none}.hero,.cols,.dash{grid-template-columns:1fr}
+  nav{display:none}.hero,.cols,.dash,#mealSec .cols{grid-template-columns:1fr}
   .stats{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}
   .stat{flex-direction:column;align-items:flex-start;gap:5px;padding:15px}.stat b{font-size:23px;min-width:0}
   .kpis{grid-template-columns:repeat(2,1fr)}
@@ -266,7 +278,7 @@ dialog::backdrop{background:rgba(30,43,28,.45);backdrop-filter:blur(4px)}
           <button class="primary" type="button" id="autoPickBtn" style="flex:1">Auto-pick best rescue combo</button>
           <button class="soft" type="button" id="makeMealBtn" style="flex:1">Make my meal</button>
         </div>
-        <div id="mealOut" aria-live="polite"></div>
+        <div id="mealOut" aria-live="polite"><h3>Tonight's rescue plan</h3><p class="hint">Your meal appears here — built from the food closest to expiring.</p><div class="balance"><span>Protein</span><span>Vegetables</span><span>Carbs</span></div></div>
       </div>
 
       <div class="panel" id="addPanel">
@@ -761,7 +773,7 @@ function comboScore(combo){
   s-=combo.filter(i=>i.hours>96).length*25;     /* not actually urgent */
   return s;
 }
-function autoPick(){
+function autoPick(scroll=true){
   const cands=[...mealCandidates()].sort((a,b)=>risk(b)-risk(a)).slice(0,12);
   let best=null,bestScore=-1;
   const n=cands.length;
@@ -773,7 +785,7 @@ function autoPick(){
   }
   picked=new Set((best||cands.slice(0,3)).map(i=>i.id));
   renderPick(); makeMeal();
-  document.getElementById("mealSec").scrollIntoView({behavior:"smooth"});
+  if(scroll)document.getElementById("mealSec").scrollIntoView({behavior:"smooth"});
 }
 function recipeFor(chosen){
   const cats=new Set(chosen.map(i=>i.cat));
@@ -818,7 +830,7 @@ function recipeFor(chosen){
 }
 function makeMeal(){
   const chosen=state.items.filter(it=>picked.has(it.id));
-  const out=document.getElementById("mealOut"); out.style.display="block";
+  const out=document.getElementById("mealOut"); out.style.display="flex";
   if(!chosen.length){ out.innerHTML="<h3>Pick an ingredient first</h3><p class='meta'>Or tap Auto-pick and let the planner balance urgency and nutrition.</p>"; lastMeal=null; return; }
   const r=recipeFor(chosen);
   const kcal=chosen.reduce((a,i)=>a+i.kcal,0), protein=chosen.reduce((a,i)=>a+i.protein,0);
@@ -1052,13 +1064,13 @@ document.getElementById("scenarioBtn").addEventListener("click",()=>{
   const keepProfile=state.profile, next=(state.scenario||0)+1;
   state=defaultState(next); state.profile=keepProfile;
   picked.clear(); lastMeal=null;
-  document.getElementById("mealOut").style.display="none";
-  save(); renderAll(); toast("New demo scenario generated: fresh board, 6 weeks of history.");
+  
+  save(); renderAll(); autoPick(false); toast("New demo scenario generated: fresh board, 6 weeks of history.");
 });
 document.getElementById("resetBtn").addEventListener("click",()=>{
   state=defaultState(0); picked.clear(); lastMeal=null;
-  document.getElementById("mealOut").style.display="none";
-  save(); renderAll(); toast("Demo reset to the original scenario.");
+  
+  save(); renderAll(); autoPick(false); toast("Demo reset to the original scenario.");
 });
 document.getElementById("exportCsvBtn").addEventListener("click",exportCsv);
 document.getElementById("exportJsonBtn").addEventListener("click",()=>{
@@ -1091,7 +1103,7 @@ document.getElementById("tourBtn").addEventListener("click",()=>{
   steps.forEach(([ms,fn])=>tourTimers.push(setTimeout(fn,ms)));
 });
 checkGroup("fAllergens",ALLERGENS,[]);
-save(); renderAll();
+save(); renderAll(); autoPick(false);
 </script>
 </body>
 </html>
