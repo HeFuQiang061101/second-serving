@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecondServing — Rescue dorm food before it expires</title>
+<meta name="description" content="A dorm food-rescue board with smart matching, expiry risk scoring, guided pickup and measurable impact.">
+<style>
+:root{
+  --bg:#f4f1e7;--card:#fffdf6;--ink:#1e2b1c;--muted:#55634f;--line:#e3ddca;
+  --green:#256b43;--green2:#3f9663;--lime:#dcecc9;--mint:#eef6e3;
+  --amber:#df9426;--red:#cf4f38;--purple:#7763ad;--blue:#3f7fa6;
+  --radius:20px;--shadow:0 10px 30px rgba(44,74,45,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
+  radial-gradient(900px 420px at 85% -80px,#dcecc9 0,transparent 60%),
+  radial-gradient(700px 380px at -120px 240px,#f3e5c3 0,transparent 55%),var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:10px 18px;font-weight:700;transition:.16s}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(0)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid #9ccb86;outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:rgba(244,241,231,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{max-width:1220px;margin:auto;padding:12px 22px;display:flex;align-items:center;gap:13px}
+.logo{flex:none;width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#1d5c37,#4da36a);color:#fff;display:grid;place-items:center;font-size:23px;font-weight:900;box-shadow:var(--shadow)}
+.brand{font-weight:900;font-size:20px;letter-spacing:-.03em;line-height:1}
+.brand small{display:block;font-weight:550;font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:0}
+nav{display:flex;gap:4px;margin-left:18px}
+nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:8px 12px;border-radius:999px}
+nav a:hover{background:#e9e4d2}
+.sp{flex:1}
+.primary{background:var(--green);color:#fff}.primary:hover{background:#1d5c37}
+.ghost{background:transparent;color:var(--green);border:1.5px solid #9db894}
+.soft{background:var(--mint);color:#2c5a3c}
+main{max-width:1220px;margin:auto;padding:26px 22px 64px}
+.hero{display:grid;grid-template-columns:1.45fr .95fr;gap:20px}
+.hero-card{background:linear-gradient(135deg,#173f27,#2c7a4b 58%,#79a95e);color:#fff;border-radius:30px;padding:36px;position:relative;overflow:hidden;box-shadow:0 24px 50px rgba(23,63,39,.25)}
+.hero-card:before,.hero-card:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.13)}
+.hero-card:before{width:340px;height:340px;right:-110px;top:-150px}
+.hero-card:after{width:210px;height:210px;right:110px;bottom:-130px;background:rgba(255,255,255,.09)}
+.eyebrow{position:relative;z-index:1;display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.hero-card h1{position:relative;z-index:1;margin:18px 0 12px;font-size:clamp(34px,4.6vw,56px);line-height:1.02;letter-spacing:-.035em;max-width:11.5ch}
+.hero-card p{position:relative;z-index:1;margin:0;color:#e7f3dc;max-width:48ch;line-height:1.6;font-size:16px}
+.hero-actions{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.hero-actions .light{background:#fff;color:#1d5c37}
+.hero-actions .outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.65)}
+.live{position:relative;z-index:1;margin-top:22px;display:flex;gap:18px;flex-wrap:wrap;color:#dcefd0;font-size:13px;font-weight:650}
+.live b{color:#fff;font-size:16px}
+.stats{display:grid;grid-template-rows:repeat(3,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px 20px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow)}
+.stat b{font-size:31px;letter-spacing:-.035em;min-width:92px}
+.stat span{color:var(--muted);font-size:13px;line-height:1.4}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+section{scroll-margin-top:86px}
+.sec-head{display:flex;align-items:flex-end;gap:16px;margin:38px 0 16px;flex-wrap:wrap}
+.sec-head h2{font-size:25px;letter-spacing:-.025em;margin:0}
+.sec-head p{margin:0;color:var(--muted);font-size:14px}
+.sec-head .sp{flex:1}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{background:#fff;border:1px solid var(--line);color:var(--ink);padding:8px 15px;font-weight:650;font-size:14px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search{flex:1;min-width:190px;position:relative}
+.search input{width:100%;padding:11px 14px 11px 38px;border:1.5px solid var(--line);border-radius:999px;font:inherit;background:#fff}
+.search:before{content:"⌕";position:absolute;left:14px;top:7px;font-size:20px;color:var(--muted)}
+select,input[type=text],input[type=number]{padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+select{border-radius:999px;font-weight:650}
+input:focus,select:focus{outline:2px solid #9ccb86;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.item:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--accent,#57a773)}
+.item.unsafe{opacity:.72}
+.item .top{display:flex;gap:12px;align-items:center}
+.avatar{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;flex:none}
+.item h3{margin:0;font-size:17px;letter-spacing:-.01em}
+.meta{color:var(--muted);font-size:13px;line-height:1.45}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:850;padding:4px 10px;border-radius:999px}
+.b-red{background:#fbe1da;color:#a93420}.b-amber{background:#fbeed2;color:#8f5d0d}.b-green{background:var(--lime);color:#2f623f}
+.b-match{background:#e4def5;color:#53458a}.b-unsafe{background:#3a3a3a;color:#fff}.b-status{background:#dcebf3;color:#2d5f7c}
+.meter{height:8px;background:#eee8d5;border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7fb069,#e8a13a,#d95f4b);transition:width .4s}
+.risk-line{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700}
+.risk-line b{color:var(--ink)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;background:#f0ecdc;border-radius:999px;padding:3px 9px;color:#5c6656;font-weight:600}
+.tag.good{background:var(--mint);color:#2c5a3c}.tag.warn{background:#fbeed2;color:#8f5d0d}
+.steps{display:flex;align-items:center;gap:0;margin:2px 0}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:750;color:var(--muted);min-width:52px;text-align:center}
+.step i{width:22px;height:22px;border-radius:50%;background:#eee8d5;display:grid;place-items:center;font-style:normal;font-size:11px;color:#8a927f;border:2px solid #e0d9c2}
+.step.done{color:var(--green)}.step.done i{background:var(--green);border-color:var(--green);color:#fff}
+.step.now{color:var(--ink)}.step.now i{background:#fff;border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 4px #fbeed2}
+.step-link{flex:1;height:2px;background:#e0d9c2;margin-bottom:18px;min-width:8px}
+.step-link.done{background:var(--green2)}
+.item .row{margin-top:auto;display:flex;gap:8px}
+.claim{flex:1;background:var(--green);color:#fff}
+.claim.next{background:var(--amber);color:#3d2b05}
+.idea{background:var(--lime);color:#2c5a3c}
+.cancel{background:transparent;color:var(--muted);border:1.5px solid var(--line);padding:10px 13px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 16px;background:var(--card);border:1.5px dashed var(--line);border-radius:22px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.panel .sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+label{display:block;font-size:13px;font-weight:750;margin:15px 0 6px}
+.panel input[type=text],.panel input[type=number],.panel select{width:100%;border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.checks{display:flex;gap:7px;flex-wrap:wrap}
+.checks label{margin:0}
+.checks input{position:absolute;opacity:0;pointer-events:none}
+.checks span{display:inline-block;padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;background:#fff;cursor:pointer}
+.checks input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
+.checks input:focus-visible+span{outline:3px solid #9ccb86}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pick button{background:#fff;border:1.5px solid var(--line);font-weight:650;padding:8px 14px;font-size:14px}
+.pick button.on{background:var(--green);border-color:var(--green);color:#fff}
+.pick button small{opacity:.75;font-weight:700}
+#mealOut{margin-top:16px;background:linear-gradient(160deg,#f2f7e7,#e9f2d8);border:1px solid #d4e3ba;border-radius:18px;padding:19px;line-height:1.6;display:none}
+#mealOut h3{margin:0 0 5px;font-size:19px;letter-spacing:-.015em}
+#mealOut ol{margin:10px 0;padding-left:21px}
+#mealOut li{margin:5px 0}
+.nutri{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}
+.nutri span{background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;color:#2c5a3c}
+.dash{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:29px;letter-spacing:-.035em}
+.kpi span{color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.4;display:block;margin-top:3px}
+.kpi em{font-style:normal;color:var(--green);font-weight:850;font-size:12px}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-weight:700;margin-top:8px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px}
+.board-list{display:grid;gap:11px;margin-top:14px}
+.rank{display:grid;grid-template-columns:34px 1fr auto;gap:11px;align-items:center}
+.rank .n{width:34px;height:34px;border-radius:11px;background:var(--mint);display:grid;place-items:center;font-weight:900;color:var(--green)}
+.rank:first-child .n{background:var(--green);color:#fff}
+.rank .barline{height:7px;background:#eee8d5;border-radius:99px;margin-top:5px;overflow:hidden}
+.rank .barline i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),#a9c46a)}
+.rank b{font-size:14px}.rank small{color:var(--muted);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--green)}
+.proj{background:var(--mint);border-radius:16px;padding:16px;margin-top:13px;line-height:1.55;font-size:14.5px}
+.proj b{font-size:19px;color:var(--green)}
+.feed{display:grid;gap:10px;margin-top:14px}
+.feed div{display:flex;gap:11px;align-items:flex-start;background:#fbf8ee;border:1px solid var(--line);border-radius:15px;padding:12px 14px;font-size:14px;line-height:1.45}
+.feed i{width:30px;height:30px;border-radius:10px;background:var(--lime);display:grid;place-items:center;font-style:normal;flex:none}
+.feed small{display:block;color:var(--muted);margin-top:2px}
+footer{max-width:1220px;margin:auto;padding:6px 22px 38px;color:var(--muted);font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);color:#fff;padding:13px 23px;border-radius:999px;font-weight:700;transition:.32s;z-index:40;box-shadow:0 14px 34px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+dialog{border:0;border-radius:24px;padding:0;max-width:560px;width:calc(100vw - 36px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(30,43,28,.45);backdrop-filter:blur(4px)}
+.dlg{padding:27px}.dlg h2{margin:0 0 10px;letter-spacing:-.02em}
+.dlg p,.dlg li{line-height:1.6;color:#42503e}.dlg ul{padding-left:20px}
+.formula{background:var(--mint);border-radius:14px;padding:14px 16px;font-weight:750;line-height:1.65;font-size:14px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:0 0 14px 0;z-index:60;font-weight:800}
+.skip:focus{left:0}
+.evidence{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.evidence div{flex:1;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px;box-shadow:var(--shadow)}
+.evidence b{font-size:24px;letter-spacing:-.03em;color:var(--green)}
+.evidence span{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:3px}
+.evidence .src{flex-basis:100%;background:none;border:0;box-shadow:none;padding:0 4px;font-size:12px;color:var(--muted)}
+.alert{display:none;gap:12px;align-items:center;flex-wrap:wrap;background:#fdf0e4;border:1.5px solid #efc48f;color:#6b4413;border-radius:18px;padding:14px 18px;margin-bottom:14px;font-size:14.5px}
+.alert.show{display:flex}.alert b{color:#8f5d0d}
+.alert button{margin-left:auto;background:#8f5d0d;color:#fff;padding:8px 16px}
+.code-chip{display:inline-flex;gap:7px;align-items:center;background:var(--ink);color:#fff;border-radius:12px;padding:8px 13px;font-weight:800;font-size:14px}
+.code-chip b{letter-spacing:.22em;font-size:17px}
+.tag.safety{background:#fbe1da;color:#a93420}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}button:hover{transform:none}}
+@media(max-width:920px){
+  nav{display:none}.hero,.cols,.dash{grid-template-columns:1fr}
+  .stats{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}
+  .stat{flex-direction:column;align-items:flex-start;gap:5px;padding:15px}.stat b{font-size:23px;min-width:0}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  main{padding:18px 14px 52px}.bar{padding:11px 14px}.brand small{display:none}
+  .hero-card{padding:26px 22px}.stats{grid-template-columns:1fr}
+  .stat{flex-direction:row;align-items:center}.stat b{font-size:26px}
+  #howBtn{display:none}.brand{white-space:nowrap}header .primary{white-space:nowrap;padding:10px 14px}
+  .two,.three{grid-template-columns:1fr}.grid{grid-template-columns:1fr}
+  .toolbar select{flex:1}.search{flex-basis:100%}
+  .step{min-width:44px;font-size:9.5px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#boardSec">Skip to rescue board</a>
+<header><div class="bar">
+  <div class="logo" aria-hidden="true">S</div>
+  <div class="brand">SecondServing<small>Dorm food, rescued in time</small></div>
+  <nav aria-label="Sections">
+    <a href="#boardSec">Board</a><a href="#mealSec">Tonight</a><a href="#impactSec">Impact</a><a href="#profileSec">Profile</a>
+  </nav>
+  <div class="sp"></div>
+  <button class="ghost" id="howBtn" type="button">How scoring works</button>
+  <button class="primary" type="button" onclick="document.getElementById('addPanel').scrollIntoView({behavior:'smooth'})">+ Add food</button>
+</div></header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-card">
+      <span class="eyebrow">● Live dorm board</span>
+      <h1>Rescue dorm food before it expires.</h1>
+      <p>SecondServing spots what is about to be wasted, matches it to neighbours who can actually eat it, guides the pickup, and proves the impact.</p>
+      <div class="hero-actions">
+        <button class="light" type="button" onclick="document.getElementById('boardSec').scrollIntoView({behavior:'smooth'})">See what needs rescuing</button>
+        <button class="outline" type="button" id="autoMealBtn">Build tonight's rescue meal</button>
+      </div>
+      <div class="live" id="liveLine"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="dot" style="background:var(--red)"></span><b id="stRisk">0</b><span>items at high<br>expiry risk</span></div>
+      <div class="stat"><span class="dot" style="background:var(--green2)"></span><b id="stRescued">0</b><span>rescues<br>confirmed</span></div>
+      <div class="stat"><span class="dot" style="background:var(--amber)"></span><b id="stCo2">0 kg</b><span>CO₂e avoided<br>(labelled estimate)</span></div>
+    </div>
+  </section>
+
+  <div class="evidence" aria-label="Why this matters">
+    <div><b>19%</b><span>of food available to consumers is wasted at retail, food service and household level</span></div>
+    <div><b>60%</b><span>of that waste comes from households — exactly where dorm fridges sit</span></div>
+    <div><b>79 kg</b><span>wasted per person per year at home. Visibility and timing are the fixable part</span></div>
+    <div class="src">Source: UNEP Food Waste Index Report 2024 (2022 data). SecondServing targets the household share inside one dorm building.</div>
+  </div>
+
+  <section id="boardSec">
+    <div class="sec-head">
+      <h2>Rescue board</h2>
+      <p>Ranked by expiry risk, matched to your profile.</p>
+      <div class="sp"></div>
+      <button class="soft" type="button" id="scenarioBtn">↻ New demo scenario</button>
+    </div>
+    <div class="toolbar">
+      <div class="search"><input id="q" type="text" placeholder="Search food, building, neighbour…" aria-label="Search the board"></div>
+      <select id="sortSel" aria-label="Sort board">
+        <option value="risk">Sort: expiry risk</option>
+        <option value="match">Sort: best match for me</option>
+        <option value="soon">Sort: expires soonest</option>
+        <option value="value">Sort: highest value</option>
+        <option value="new">Sort: newest</option>
+      </select>
+    </div>
+    <div class="toolbar" id="filters" role="group" aria-label="Filter board">
+      <button class="chip on" data-f="all" type="button">All</button>
+      <button class="chip" data-f="today" type="button">Expires today</button>
+      <button class="chip" data-f="forme" type="button">Safe for me</button>
+      <button class="chip" data-f="shared" type="button">Shared</button>
+      <button class="chip" data-f="mine" type="button">My fridge</button>
+      <button class="chip" data-f="active" type="button">My pickups</button>
+      <span class="sp"></span>
+      <span id="catFilters"></span>
+    </div>
+    <div class="alert" id="alertBar" role="alert"></div>
+    <div class="grid" id="board"></div>
+  </section>
+
+  <section id="mealSec">
+    <div class="sec-head"><h2>Use it tonight</h2><p>One tap balances urgency, protein, vegetables and carbs.</p></div>
+    <div class="cols">
+      <div class="panel">
+        <h2>Rescue meal planner</h2>
+        <p class="sub">Pick up to 5 ingredients yourself, or let the planner choose the combination that saves the most at-risk food.</p>
+        <div class="pick" id="pick"></div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="primary" type="button" id="autoPickBtn" style="flex:1">Auto-pick best rescue combo</button>
+          <button class="soft" type="button" id="makeMealBtn" style="flex:1">Make my meal</button>
+        </div>
+        <div id="mealOut" aria-live="polite"></div>
+      </div>
+
+      <div class="panel" id="addPanel">
+        <h2>Add to the board</h2>
+        <p class="sub">Thirty seconds now beats a full bin tonight.</p>
+        <label for="fName">Food</label>
+        <input id="fName" type="text" placeholder="e.g. Greek yogurt">
+        <div class="three">
+          <div><label for="fQty">Quantity</label><input id="fQty" type="text" placeholder="2 cups"></div>
+          <div><label for="fKg">Weight (kg)</label><input id="fKg" type="number" min="0.05" step="0.05" value="0.4"></div>
+          <div><label for="fValue">Value (CAD $)</label><input id="fValue" type="number" min="0" step="0.5" value="4"></div>
+        </div>
+        <div class="two">
+          <div><label for="fHours">Expires in</label>
+            <select id="fHours">
+              <option value="6">6 hours</option><option value="12">12 hours</option>
+              <option value="24" selected>Tomorrow</option><option value="48">2 days</option>
+              <option value="72">3 days</option><option value="120">5 days</option>
+            </select></div>
+          <div><label for="fCat">Category</label>
+            <select id="fCat">
+              <option value="dairy">Dairy</option><option value="vegetable">Vegetable</option>
+              <option value="fruit">Fruit</option><option value="protein">Protein</option>
+              <option value="grain">Grain</option><option value="snack">Snack</option>
+            </select></div>
+        </div>
+        <div class="two">
+          <div><label for="fStorage">Stored in</label>
+            <select id="fStorage"><option>Fridge</option><option>Freezer</option><option>Shelf</option><option>Counter</option></select></div>
+          <div><label for="fSealed">Packaging</label>
+            <select id="fSealed"><option value="sealed">Sealed / unopened</option><option value="opened">Opened</option></select></div>
+        </div>
+        <label for="fSpot">Pickup spot</label>
+        <input id="fSpot" type="text" placeholder="e.g. Building 4 · fridge 2">
+        <label>Contains (allergens)</label>
+        <div class="checks" id="fAllergens"></div>
+        <label>Diet tags</label>
+        <div class="checks" id="fDiet">
+          <label><input type="checkbox" value="vegetarian"><span>Vegetarian</span></label>
+          <label><input type="checkbox" value="vegan"><span>Vegan</span></label>
+          <label><input type="checkbox" value="gluten-free"><span>Gluten-free</span></label>
+        </div>
+        <p style="margin:20px 0 0"><button class="primary" type="button" id="addBtn" style="width:100%">Post it to the board</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="impactSec">
+    <div class="sec-head">
+      <h2>Impact dashboard</h2><p>Every confirmed rescue is logged, weighed and priced. History below is a labelled 6-week demo ledger until a real pilot replaces it.</p>
+      <div class="sp"></div>
+      <button class="soft" type="button" id="exportCsvBtn">Export ledger CSV</button>
+      <button class="soft" type="button" id="exportJsonBtn">Export data</button>
+      <button class="ghost" type="button" id="importBtn">Import</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="dash">
+      <div class="panel">
+        <h2>Rescued per week</h2>
+        <p class="sub">Kilograms rescued and estimated CO₂e avoided, last 6 weeks.</p>
+        <div id="weekChart"></div>
+        <div class="legend">
+          <span><i style="background:#3f9663"></i>Food rescued (kg)</span>
+          <span><i style="background:#e8a13a"></i>CO₂e avoided (kg, est.)</span>
+        </div>
+        <div id="catChart" style="margin-top:22px"></div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2>Building leaderboard</h2>
+          <p class="sub">Friendly competition keeps fridges honest.</p>
+          <div class="board-list" id="leaderboard"></div>
+        </div>
+        <div class="panel" style="margin-top:20px">
+          <h2>What if the whole dorm joined?</h2>
+          <p class="sub">Drag to model adoption in a 240-student residence over one 15-week term.</p>
+          <label for="adopt">Students actively rescuing: <b id="adoptVal">60</b></label>
+          <input type="range" id="adopt" min="10" max="240" step="10" value="60">
+          <div class="proj" id="projOut"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="profileSec">
+    <div class="sec-head"><h2>Your profile &amp; activity</h2><p>Matching respects allergies first, preferences second.</p></div>
+    <div class="cols">
+      <div class="panel">
+        <h2>Match profile</h2>
+        <p class="sub">Unsafe items are flagged and never recommended to you.</p>
+        <div class="two">
+          <div><label for="pBuilding">Your building</label>
+            <select id="pBuilding">
+              <option>Building 2</option><option selected>Building 4</option>
+              <option>Building 7</option><option>Building 9</option>
+            </select></div>
+          <div><label for="pDiet">Diet</label>
+            <select id="pDiet">
+              <option value="none">No restriction</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+            </select></div>
+        </div>
+        <label>Allergies — hard filter</label>
+        <div class="checks" id="pAllergens"></div>
+        <label>Favourite categories — soft boost</label>
+        <div class="checks" id="pLikes"></div>
+        <p style="margin:20px 0 0"><button class="primary" type="button" id="saveProfileBtn" style="width:100%">Save &amp; re-match board</button></p>
+      </div>
+      <div class="panel">
+        <h2>Activity</h2>
+        <p class="sub">Claims, pickups and confirmations, newest first.</p>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>SecondServing · GenHacks 2026 · Healthcare &amp; Environmental</span>
+  <span>Prototype note: data lives in this browser (localStorage); a shared per-building backend is the next step. CO₂e uses category factors and is labelled as an estimate.</span>
+  <span class="sp"></span>
+  <button class="ghost" type="button" id="resetBtn">Reset demo</button>
+</footer>
+
+<dialog id="howDlg" aria-labelledby="howTitle">
+  <div class="dlg">
+    <h2 id="howTitle">How the scoring works</h2>
+    <p><b>Expiry risk (0–100)</b> decides what the board shouts about first:</p>
+    <div class="formula">Risk = 55 × time pressure + 20 × perishability<br>+ 15 × amount at stake + 10 × low visibility</div>
+    <ul>
+      <li><b>Time pressure</b> rises steeply inside 48 hours.</li>
+      <li><b>Perishability</b>: cooked protein spoils faster than snacks.</li>
+      <li><b>Amount</b>: heavier, pricier food is worth rescuing sooner.</li>
+      <li><b>Visibility</b>: unshared food gets a nudge to be posted.</li>
+    </ul>
+    <p><b>Match score</b> starts with safety: allergen conflicts and diet mismatches are excluded outright. Then it rewards same-building pickup, favourite categories, urgency and value.</p>
+    <p><b>Meal planner</b> searches ingredient combinations and scores urgency saved plus nutrition balance (protein + vegetable + carb), penalising allergen conflicts.</p>
+    <p><b>CO₂e factors</b> are simplified per-category estimates in the range published by Poore &amp; Nemecek (2018) via Our World in Data (e.g. protein ≈ 6.5, dairy ≈ 3.2, vegetables ≈ 0.9 kg CO₂e per kg). They are labelled estimates everywhere — good for ranking and motivation, not carbon accounting.</p>
+    <p><b>Safety dates:</b> protein and dairy carry a <b>use-by</b> date (safety — never rescue past it); shelf-stable food carries a <b>best-before</b> date (quality). Expired use-by items are blocked from claiming and routed to compost logging instead.</p>
+    <button class="primary" type="button" id="howClose" style="width:100%">Got it</button>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* SecondServing — single-file prototype.
+   State: localStorage. No backend yet (labelled in the footer). */
+const CATS = {
+  dairy:     {label:"Dairy",     color:"#df9426", co2:3.2, perish:.85, kcal:110, protein:5},
+  vegetable: {label:"Vegetable", color:"#3f9663", co2:0.9, perish:.8,  kcal:35,  protein:2},
+  fruit:     {label:"Fruit",     color:"#cf4f38", co2:1.1, perish:.75, kcal:55,  protein:1},
+  protein:   {label:"Protein",   color:"#7763ad", co2:6.5, perish:1,   kcal:165, protein:22},
+  grain:     {label:"Grain",     color:"#b8933f", co2:1.6, perish:.45, kcal:150, protein:4},
+  snack:     {label:"Snack",     color:"#3f7fa6", co2:2.0, perish:.25, kcal:420, protein:6}
+};
+const ALLERGENS = ["milk","egg","peanut","soy","wheat","fish"];
+const STATUS = ["available","claimed","picked","confirmed"];
+const STATUS_LABEL = {available:"Posted",claimed:"Claimed",picked:"Picked up",confirmed:"Confirmed"};
+const DAY = 86400000;
+
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$"+n.toFixed(n>=100?0:2).replace(/\.00$/,"");
+const clamp = (n,a,b)=>Math.min(b,Math.max(a,n));
+
+function seedItems(variant){
+  const base = [
+    ["Greek yogurt","2 cups",.45,5,7,"dairy",["milk"],["vegetarian","gluten-free"],"Mia · 412","Building 4 · fridge 2",420,36],
+    ["Chicken breast","300 g",.3,7.5,18,"protein",[],["gluten-free"],"Zoe · 511","Building 9 · fridge 1",330,62],
+    ["Baby spinach","1 bag",.2,3.5,26,"vegetable",[],["vegetarian","vegan","gluten-free"],"Leo · 408","Building 4 · fridge 2",46,6],
+    ["Rice balls","3 pcs",.36,6,9,"grain",["soy"],["vegetarian"],"You","Building 4 · fridge 2",540,12],
+    ["Strawberries","1 box",.4,5,30,"fruit",[],["vegetarian","vegan","gluten-free"],"Noah · 219","Building 2 · fridge 3",128,3],
+    ["Eggs","6 left",.36,4,52,"protein",["egg"],["vegetarian","gluten-free"],"Ava · 305","Building 7 · fridge 1",432,36],
+    ["Cheese slices","8 slices",.24,4.5,74,"dairy",["milk"],["vegetarian"],"You","Building 4 · fridge 2",672,36],
+    ["Tofu","1 block",.35,3,34,"protein",["soy"],["vegetarian","vegan","gluten-free"],"Ivy · 414","Building 4 · fridge 1",266,28],
+    ["Sourdough loaf","half loaf",.4,4,44,"grain",["wheat"],["vegetarian","vegan"],"Sam · 502","Building 9 · shelf",1000,36],
+    ["Peanut butter","half jar",.25,4,140,"snack",["peanut"],["vegetarian","vegan","gluten-free"],"Ben · 221","Building 2 · shelf",1475,63],
+    ["Salmon fillet","2 fillets",.32,11,14,"protein",["fish"],["gluten-free"],"Lena · 706","Building 7 · fridge 2",416,50],
+    ["Bell peppers","3 pcs",.45,4.5,58,"vegetable",[],["vegetarian","vegan","gluten-free"],"Omar · 409","Building 4 · fridge 1",140,5],
+    ["Oat milk","1 carton",.9,4.5,66,"dairy",[],["vegetarian","vegan"],"June · 310","Building 7 · fridge 1",405,9],
+    ["Instant noodles","4 packs",.4,5,160,"grain",["wheat","soy"],["vegetarian"],"Sam · 502","Building 9 · shelf",1520,32],
+    ["Avocado","2 pcs",.3,5,22,"fruit",[],["vegetarian","vegan","gluten-free"],"Mia · 412","Building 4 · counter",480,6],
+    ["Hummus","1 tub",.25,4.5,38,"snack",["soy"],["vegetarian","vegan","gluten-free"],"Ivy · 414","Building 4 · fridge 1",415,12]
+  ];
+  const rnd = mulberry(1000+variant*777);
+  return base.map((b,i)=>{
+    const jitter = variant===0 ? 0 : Math.round((rnd()-.5)*30);
+    return {
+      id:i+1,name:b[0],qty:b[1],kg:b[2],value:b[3],
+      hours:Math.max(3,b[4]+jitter),cat:b[5],allergens:b[6],diet:b[7],
+      owner:b[8],spot:b[9],kcal:b[10],protein:b[11],
+      shared:b[8]!=="You" || i===3, status:"available", claimedBy:null,
+      storage:/shelf|counter/i.test(b[9])?( /counter/i.test(b[9])?"Counter":"Shelf"):"Fridge",
+      sealed:!/half|left|pcs/i.test(b[1]),
+      expiresAt:Date.now()+Math.max(3,b[4]+jitter)*3600000,
+      postedH:Math.round(1+rnd()*20)
+    };
+  }).map(it=>{
+    if(it.name==="Tofu"){it.status="claimed";it.claimedBy="You";it.pickupCode="4821";}
+    if(it.name==="Avocado"){it.status="picked";it.claimedBy="You";}
+    if(it.name==="Hummus"){it.status="claimed";it.claimedBy="Leo · 408";}
+    return it;
+  });
+}
+
+function seedLedger(variant){
+  const rnd = mulberry(5000+variant*331);
+  const foods = [["Greek yogurt","dairy"],["Spinach","vegetable"],["Eggs","protein"],["Rice bowl","grain"],
+    ["Strawberries","fruit"],["Chicken","protein"],["Cheese","dairy"],["Tofu","protein"],
+    ["Sourdough","grain"],["Peppers","vegetable"],["Oat milk","dairy"],["Salmon","protein"]];
+  const buildings = ["Building 2","Building 4","Building 7","Building 9"];
+  const out=[]; const now=Date.now();
+  for(let w=5;w>=0;w--){
+    const n = 5 + Math.round((5-w)*1.6 + rnd()*4); /* growing trend */
+    for(let i=0;i<n;i++){
+      const f=foods[Math.floor(rnd()*foods.length)];
+      const kg=+(0.15+rnd()*0.85).toFixed(2);
+      out.push({
+        id:"L"+w+"-"+i, name:f[0], cat:f[1], kg,
+        co2:+(kg*CATS[f[1]].co2).toFixed(2),
+        value:+(kg*(7+rnd()*9)).toFixed(2),
+        building:buildings[Math.floor(rnd()*buildings.length)],
+        date:new Date(now-(w*7+Math.floor(rnd()*7))*DAY).toISOString()
+      });
+    }
+  }
+  return out.sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+
+function defaultState(variant=0){
+  return {
+    items:seedItems(variant), ledger:seedLedger(variant), scenario:variant, wasted:9,
+    profile:{building:"Building 4",diet:"none",allergens:[],likes:["fruit","vegetable"]},
+    activity:[
+      {icon:"✓",text:"<b>You</b> picked up Avocado from Mia · 412.",when:"32 min ago"},
+      {icon:"◎",text:"<b>Match alert:</b> Greek yogurt expires in 7 h, same building, top risk score.",when:"1 h ago"},
+      {icon:"♻",text:"<b>Building 4</b> rescued 6.2 kg this week — new dorm record.",when:"Yesterday"}
+    ]
+  };
+}
+
+let state;
+try{
+  const raw=localStorage.getItem("ss2_state");
+  state=raw?JSON.parse(raw):defaultState(0);
+  if(!Array.isArray(state.items)||!Array.isArray(state.ledger)) state=defaultState(0);
+}catch(e){ state=defaultState(0); }
+let filter="all", catFilter="all", query="", sortMode="risk";
+let picked=new Set(), lastMeal=null;
+
+function save(){ try{localStorage.setItem("ss2_state",JSON.stringify(state));}catch(e){} }
+function toast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),3000);
+}
+function logActivity(icon,text){
+  state.activity.unshift({icon,text,when:"Just now"});
+  state.activity=state.activity.slice(0,12);
+}
+
+function syncHours(){
+  state.items.forEach(it=>{ if(it.expiresAt) it.hours=Math.max(0,(it.expiresAt-Date.now())/3600000); });
+}
+const isUseBy = it => it.cat==="protein"||it.cat==="dairy";
+const isExpired = it => it.hours<=0 && it.status==="available";
+function safetyTag(it){
+  if(isExpired(it)) return `<span class="tag safety">⛔ Past ${isUseBy(it)?"use-by":"best-before"} — do not eat</span>`;
+  if(isUseBy(it)) return `<span class="tag safety">Use-by date · keep refrigerated${it.sealed?"":" · opened"}</span>`;
+  return `<span class="tag">Best-before · ${esc(it.storage||"Shelf").toLowerCase()}${it.sealed?" · sealed":" · opened"}</span>`;
+}
+
+/* ---------- scoring ---------- */
+function risk(it){
+  const time=Math.exp(-Math.max(it.hours,0)/36);
+  const amount=clamp((it.kg/1.2+it.value/14)/2,0,1);
+  const visibility=it.shared?0.25:1;
+  return Math.round(55*time+20*CATS[it.cat].perish+15*amount+10*visibility);
+}
+function buildingOf(spot){ const m=String(spot).match(/Building\s*\d+/); return m?m[0]:""; }
+function match(it){
+  const p=state.profile, reasons=[];
+  const clash=it.allergens.filter(a=>p.allergens.includes(a));
+  if(clash.length) return {score:0,safe:false,reasons:["Contains "+clash.join(", ")]};
+  if(p.diet!=="none" && !it.diet.includes(p.diet))
+    return {score:0,safe:false,reasons:["Not "+p.diet]};
+  let s=42;
+  const b=buildingOf(it.spot), mine=buildingOf(p.building);
+  if(b&&b===mine){s+=18;reasons.push("Same building");}
+  else if(b&&mine&&Math.abs(+b.slice(9)-+mine.slice(9))<=3){s+=8;reasons.push("Short walk");}
+  if(p.likes.includes(it.cat)){s+=14;reasons.push("You like "+CATS[it.cat].label.toLowerCase());}
+  s+=risk(it)*0.18; if(it.hours<=24) reasons.push("Needs rescue today");
+  s+=clamp(it.value,0,10); if(it.value>=6) reasons.push(money(it.value)+" saved");
+  if(p.diet!=="none") reasons.push(cap(p.diet));
+  return {score:Math.min(99,Math.round(s)),safe:true,reasons:reasons.slice(0,3)};
+}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function expiryBadge(it){
+  if(it.hours<=0) return `<span class="badge b-unsafe">Expired</span>`;
+  if(it.hours<12) return `<span class="badge b-red">Expires in ${Math.round(it.hours)} h</span>`;
+  if(it.hours<30) return `<span class="badge b-amber">Expires tomorrow</span>`;
+  const d=Math.round(it.hours/24); return `<span class="badge b-green">${d} day${d>1?"s":""} left</span>`;
+}
+
+/* ---------- board ---------- */
+function visibleItems(){
+  let list=state.items.filter(it=>it.status!=="confirmed");
+  if(filter==="today") list=list.filter(it=>it.hours<24);
+  if(filter==="shared") list=list.filter(it=>it.shared&&it.owner!=="You");
+  if(filter==="mine") list=list.filter(it=>it.owner==="You");
+  if(filter==="forme") list=list.filter(it=>it.owner!=="You"&&match(it).safe&&it.status==="available");
+  if(filter==="active") list=list.filter(it=>it.claimedBy==="You"&&it.status!=="available");
+  if(catFilter!=="all") list=list.filter(it=>it.cat===catFilter);
+  if(query){
+    const q=query.toLowerCase();
+    list=list.filter(it=>[it.name,it.spot,it.owner,CATS[it.cat].label].join(" ").toLowerCase().includes(q));
+  }
+  const by={
+    risk:(a,b)=>risk(b)-risk(a),
+    match:(a,b)=>(b.owner==="You"?-1:match(b).score)-(a.owner==="You"?-1:match(a).score),
+    soon:(a,b)=>a.hours-b.hours,
+    value:(a,b)=>b.value-a.value,
+    new:(a,b)=>a.postedH-b.postedH
+  };
+  return list.sort(by[sortMode]||by.risk);
+}
+function stepsHtml(it){
+  const idx=STATUS.indexOf(it.status);
+  return `<div class="steps" aria-label="Pickup progress: ${STATUS_LABEL[it.status]}">`+
+    STATUS.map((s,i)=>{
+      const cls=i<idx?"done":i===idx?(it.status==="available"?"done":"now"):"";
+      const mark=i<idx||it.status==="available"&&i===0?"✓":i+1;
+      return (i?`<span class="step-link ${i<=idx?"done":""}"></span>`:"")+
+        `<span class="step ${cls}"><i>${mark}</i>${STATUS_LABEL[s]}</span>`;
+    }).join("")+"</div>";
+}
+function actionHtml(it,m){
+  if(isExpired(it))
+    return `<button class="claim" disabled>Too late to rescue</button>
+            <button class="cancel" data-act="compost" data-id="${it.id}">Log as composted</button>`;
+  if(it.owner==="You"&&it.status==="available")
+    return `<button class="claim" data-act="use" data-id="${it.id}">Mark as used</button>
+            <button class="idea" data-act="share" data-id="${it.id}">${it.shared?"Shared ✓":"Share it"}</button>`;
+  if(it.status==="available"){
+    if(!m.safe) return `<button class="claim" disabled>Not safe for you</button>
+                         <button class="idea" data-act="idea" data-id="${it.id}">Idea</button>`;
+    return `<button class="claim" data-act="claim" data-id="${it.id}">Claim it</button>
+            <button class="idea" data-act="idea" data-id="${it.id}">Idea</button>`;
+  }
+  if(it.claimedBy==="You"&&it.status==="claimed")
+    return `<button class="claim next" data-act="pickup" data-id="${it.id}">Code checked ✓</button>
+            <button class="cancel" data-act="cancel" data-id="${it.id}">Release</button>`;
+  if(it.claimedBy==="You"&&it.status==="picked")
+    return `<button class="claim next" data-act="confirm" data-id="${it.id}">Confirm rescue ✓</button>`;
+  return `<button class="claim" disabled>Claimed by ${esc(it.claimedBy||"a neighbour")}</button>`;
+}
+function renderBoard(){
+  const list=visibleItems(), board=document.getElementById("board");
+  board.innerHTML=list.length?list.map(it=>{
+    const m=it.owner==="You"?null:match(it), r=risk(it);
+    const tags=[
+      `<span class="tag">${CATS[it.cat].label}</span>`,
+      `<span class="tag">${it.kg.toFixed(2)} kg · ${money(it.value)}</span>`,
+      ...it.diet.map(d=>`<span class="tag good">${cap(d)}</span>`),
+      ...it.allergens.map(a=>`<span class="tag warn">Contains ${a}</span>`)
+    ].join("");
+    return `<article class="item ${m&&!m.safe?"unsafe":""}" style="--accent:${CATS[it.cat].color}">
+      <div class="top"><div class="avatar" style="background:${CATS[it.cat].color}">${esc(it.name[0]||"?")}</div>
+        <div><h3>${esc(it.name)}</h3><div class="meta">${esc(it.qty)} · ${esc(it.spot)}<br>${it.owner==="You"?"Your fridge":"Shared by "+esc(it.owner)} · posted ${it.postedH} h ago</div></div></div>
+      <div class="badges">${expiryBadge(it)}
+        ${m?(m.safe?`<span class="badge b-match">${m.score}% match</span>`:`<span class="badge b-unsafe">⚠ ${esc(m.reasons[0])}</span>`):""}
+        ${it.status!=="available"?`<span class="badge b-status">${STATUS_LABEL[it.status]}${it.claimedBy==="You"?" · you":""}</span>`:""}
+      </div>
+      <div><div class="risk-line"><span>Expiry risk</span><b>${r}/100</b></div>
+        <div class="meter" role="meter" aria-label="Expiry risk ${r} of 100" aria-valuenow="${r}" aria-valuemin="0" aria-valuemax="100"><i style="width:${r}%"></i></div></div>
+      <div class="tags">${safetyTag(it)}</div>
+      ${it.claimedBy==="You"&&it.status==="claimed"&&it.pickupCode?`<span class="code-chip">Pickup code <b>${it.pickupCode}</b> show the owner</span>`:""}
+      ${m&&m.safe&&m.reasons.length?`<div class="tags">${m.reasons.map(x=>`<span class="tag good">✓ ${esc(x)}</span>`).join("")}</div>`:""}
+      <div class="tags">${tags}</div>
+      ${stepsHtml(it)}
+      <div class="row">${actionHtml(it,m)}</div>
+    </article>`;
+  }).join(""):`<div class="empty"><b>Nothing matches.</b><br>Try another filter — or post the food hiding in your fridge.<br><br><button class="soft" type="button" data-clear="1">Clear search &amp; filters</button></div>`;
+
+  const open=state.items.filter(it=>it.status==="available");
+  const high=open.filter(it=>risk(it)>=60).length;
+  const totals=ledgerTotals();
+  document.getElementById("stRisk").textContent=high;
+  document.getElementById("stRescued").textContent=state.ledger.length;
+  document.getElementById("stCo2").textContent=totals.co2.toFixed(0)+" kg";
+  const best=open.filter(it=>it.owner!=="You"&&match(it).safe)
+                 .sort((a,b)=>match(b).score-match(a).score)[0];
+  document.getElementById("liveLine").innerHTML=
+    `<span><b>${open.length}</b> items on the board</span>
+     <span><b>${high}</b> need rescue within ~48 h</span>
+     ${best?`<span>Best match for you: <b>${esc(best.name)} · ${match(best).score}%</b></span>`:""}`;
+  const urgent=open.filter(it=>it.hours>0&&it.hours<12&&it.owner!=="You");
+  const bar=document.getElementById("alertBar");
+  if(urgent.length){
+    bar.className="alert show";
+    bar.innerHTML=`<span>⏰ <b>${urgent.length} item${urgent.length>1?"s":""} expire${urgent.length>1?"":"s"} within 12 hours</b> and ${urgent.length>1?"are":"is"} still unclaimed: ${urgent.slice(0,3).map(i=>esc(i.name)).join(", ")}${urgent.length>3?"…":""}</span>
+      <button type="button" id="copyAlertBtn">Copy dorm-group message</button>`;
+    document.getElementById("copyAlertBtn").addEventListener("click",()=>{
+      const msg="🍽 Food rescue alert: "+urgent.map(i=>`${i.name} (${i.spot}, expires in ~${Math.max(1,Math.round(i.hours))} h)`).join("; ")+". Claim it on SecondServing before it is wasted!";
+      if(navigator.clipboard) navigator.clipboard.writeText(msg).then(()=>toast("Message copied — paste it into your dorm group chat."));
+      else toast(msg);
+    });
+  } else { bar.className="alert"; bar.innerHTML=""; }
+  renderPick();
+}
+
+/* ---------- claim state machine ---------- */
+function confirmRescue(it,verb){
+  it.status="confirmed"; picked.delete(it.id);
+  const co2=+(it.kg*CATS[it.cat].co2).toFixed(2);
+  state.ledger.push({id:"L"+Date.now(),name:it.name,cat:it.cat,kg:it.kg,co2,
+    value:it.value,building:buildingOf(it.spot)||state.profile.building,
+    date:new Date().toISOString()});
+  logActivity("♻",`<b>You</b> ${verb} ${esc(it.name)} — ${it.kg.toFixed(2)} kg, est. ${co2} kg CO₂e avoided.`);
+  toast(`Rescue confirmed: ${it.name}. ${it.kg.toFixed(2)} kg saved, ${money(it.value)} kept.`);
+}
+function boardAction(act,id){
+  const it=state.items.find(x=>x.id===id); if(!it) return;
+  if(act==="claim"){
+    it.status="claimed"; it.claimedBy="You";
+    it.pickupCode=String(Math.floor(1000+Math.random()*9000));
+    logActivity("◎",`<b>You</b> claimed ${esc(it.name)} from ${esc(it.owner)} — pickup at ${esc(it.spot)}.`);
+    toast(`Claimed ${it.name}. Show pickup code ${it.pickupCode} to the owner at ${it.spot}.${isUseBy(it)?" Keep it refrigerated and use by the date shown.":""}`);
+  }else if(act==="compost"){
+    it.status="confirmed"; state.wasted=(state.wasted||0)+1;
+    logActivity("♻",`<b>You</b> logged expired ${esc(it.name)} as composted — counted honestly in the rescue rate.`);
+    toast(`${it.name} logged as composted. It counts against the rescue rate — that is the point of measuring.`);
+  }else if(act==="pickup"){
+    it.status="picked";
+    logActivity("✓",`<b>You</b> picked up ${esc(it.name)}.`);
+    toast(`Code verified — picked up ${it.name}. Confirm once it is safely stored.`);
+  }else if(act==="confirm"){ confirmRescue(it,"rescued"); }
+  else if(act==="use"){ confirmRescue(it,"used up"); }
+  else if(act==="cancel"){
+    it.status="available"; it.claimedBy=null;
+    logActivity("↩",`<b>You</b> released ${esc(it.name)} back to the board.`);
+    toast(`${it.name} is back on the board.`);
+  }else if(act==="share"){
+    it.shared=!it.shared;
+    toast(it.shared?`${it.name} is now visible to neighbours.`:`${it.name} is private again.`);
+  }else if(act==="idea"){
+    toast(ideaFor(it));
+  }
+  save(); renderAll();
+}
+function ideaFor(it){
+  const ideas={
+    dairy:"Blend into a smoothie, or stir through hot pasta as a quick creamy sauce.",
+    vegetable:"Wilt into noodles, fried rice, or a 5-minute soup.",
+    fruit:"Top yogurt or oats tonight, or freeze for smoothies.",
+    protein:"Cook tonight: stir-fry, omelette, or a rice bowl. Check it smells fresh first.",
+    grain:"Reheat with a splash of water; add egg and greens for fried rice.",
+    snack:"Share at movie night before it goes stale."
+  };
+  return it.name+": "+ideas[it.cat];
+}
+
+/* ---------- meal planner ---------- */
+function mealCandidates(){
+  return state.items.filter(it=>it.status==="available"||(it.claimedBy==="You"&&it.status!=="confirmed"))
+                    .filter(it=>it.owner==="You"||match(it).safe);
+}
+function renderPick(){
+  const cands=[...mealCandidates()].sort((a,b)=>risk(b)-risk(a)).slice(0,12);
+  document.getElementById("pick").innerHTML=cands.map(it=>
+    `<button type="button" class="${picked.has(it.id)?"on":""}" data-pick="${it.id}">${esc(it.name)} <small>risk ${risk(it)}</small></button>`
+  ).join("")||`<span class="meta">No safe ingredients available right now.</span>`;
+}
+function comboScore(combo){
+  const cats=new Set(combo.map(i=>i.cat));
+  let s=combo.reduce((a,i)=>a+risk(i),0);
+  if(cats.has("protein")) s+=55;
+  if(cats.has("vegetable")) s+=50;
+  if(cats.has("grain")) s+=45;
+  if(cats.has("fruit")||cats.has("dairy")) s+=22;
+  s+=clamp(combo.reduce((a,i)=>a+i.protein,0),0,60)*0.5;
+  s-=(combo.length-cats.size)*16;               /* duplicate categories */
+  s-=combo.filter(i=>i.hours>96).length*25;     /* not actually urgent */
+  return s;
+}
+function autoPick(){
+  const cands=[...mealCandidates()].sort((a,b)=>risk(b)-risk(a)).slice(0,12);
+  let best=null,bestScore=-1;
+  const n=cands.length;
+  for(let mask=0;mask<(1<<n);mask++){
+    const combo=cands.filter((_,i)=>mask>>i&1);
+    if(combo.length<3||combo.length>5) continue;
+    const s=comboScore(combo);
+    if(s>bestScore){bestScore=s;best=combo;}
+  }
+  picked=new Set((best||cands.slice(0,3)).map(i=>i.id));
+  renderPick(); makeMeal();
+  document.getElementById("mealSec").scrollIntoView({behavior:"smooth"});
+}
+function recipeFor(chosen){
+  const cats=new Set(chosen.map(i=>i.cat));
+  const names=chosen.map(i=>i.name);
+  const has=(...c)=>c.some(x=>cats.has(x));
+  let title,steps,mins=14;
+  if(has("fruit")&&has("dairy")&&!has("protein","grain")){
+    title="Rescue smoothie + yogurt bowl"; mins=6;
+    steps=[`Blend ${names.filter((_,i)=>["fruit","dairy"].includes(chosen[i].cat)).join(", ")} with a splash of water or milk until thick.`,
+      "Pour half into a glass; spoon the rest over oats or eat as a yogurt bowl.",
+      "Top with anything crunchy you already own. No new shopping required."];
+  }else if(has("protein")&&has("vegetable")&&has("grain")){
+    title="One-pan rescue stir-fry bowl"; mins=16;
+    steps=[`Slice ${names.join(", ")} into bite-size pieces; keep vegetables chunky so they stay crisp.`,
+      "Sear the protein first in a hot pan with oil, salt and pepper, 4–5 minutes. Set aside.",
+      "Stir-fry vegetables 3 minutes, add the grain with a splash of water to steam it back to life.",
+      "Return protein, finish with soy sauce, chili or a squeeze of citrus. Serve straight from the pan."];
+  }else if(has("protein")&&has("grain")){
+    title="Rescue fried rice / grain bowl"; mins=13;
+    steps=[`Chop ${names.join(", ")} small — small pieces cook fast and evenly.`,
+      "Fry protein until golden; push to one side of the pan.",
+      "Add grain, break up clumps, fry 3–4 minutes until edges crisp.",
+      "Season boldly: soy sauce, garlic, chili flakes. Taste before salting twice."];
+  }else if(has("dairy")&&has("grain")){
+    title="Creamy rescue pasta / toast melt"; mins=12;
+    steps=[`Warm ${names.join(", ")} gently — dairy splits if it boils hard.`,
+      "Cook or toast the grain base until just crisp at the edges.",
+      "Fold dairy through off the heat with black pepper; loosen with a spoon of hot water.",
+      "Eat immediately; this one does not improve in the fridge."];
+  }else if(has("vegetable")){
+    title="5-minute rescue soup / sauté"; mins=10;
+    steps=[`Chop ${names.join(", ")}; tougher pieces go in first.`,
+      "Sweat in oil with salt 3 minutes, add a mug of water or stock.",
+      "Simmer until just tender, finish with lemon, vinegar or chili oil for brightness."];
+  }else{
+    title="Tonight's rescue plate"; mins=10;
+    steps=[`Prep ${names.join(", ")} and season each element simply.`,
+      "Cook the longest item first; add the rest by tenderness.",
+      "Plate together, add one sauce you already have, and eat while it is hot."];
+  }
+  return {title,steps,mins};
+}
+function makeMeal(){
+  const chosen=state.items.filter(it=>picked.has(it.id));
+  const out=document.getElementById("mealOut"); out.style.display="block";
+  if(!chosen.length){ out.innerHTML="<h3>Pick an ingredient first</h3><p class='meta'>Or tap Auto-pick and let the planner balance urgency and nutrition.</p>"; lastMeal=null; return; }
+  const r=recipeFor(chosen);
+  const kcal=chosen.reduce((a,i)=>a+i.kcal,0), protein=chosen.reduce((a,i)=>a+i.protein,0);
+  const kg=chosen.reduce((a,i)=>a+i.kg,0), value=chosen.reduce((a,i)=>a+i.value,0);
+  const co2=chosen.reduce((a,i)=>a+i.kg*CATS[i.cat].co2,0);
+  const servings=clamp(Math.round(kcal/650),1,4);
+  const unsafe=chosen.filter(i=>i.owner!=="You"&&!match(i).safe);
+  lastMeal=chosen.map(i=>i.id);
+  out.innerHTML=`<h3>${esc(r.title)}</h3>
+    <div class="meta">Uses ${chosen.length} at-risk items (${chosen.map(i=>esc(i.name)).join(", ")}) · ~${r.mins} min · one pan</div>
+    <div class="nutri"><span>${kcal} kcal total</span><span>${protein} g protein</span>
+      <span>≈${servings} serving${servings>1?"s":""}</span><span>${kg.toFixed(2)} kg rescued</span>
+      <span>${money(value)} saved</span><span>est. ${co2.toFixed(1)} kg CO₂e avoided</span></div>
+    ${unsafe.length?`<p><b>⚠ Allergy check:</b> ${unsafe.map(i=>esc(i.name)).join(", ")} conflicts with your profile.</p>`:""}
+    <ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+    <p class="meta">Food-safety: if protein or dairy smells off or feels slimy, bin it — rescue never beats safety.</p>
+    <button class="primary" type="button" id="cookedBtn" style="width:100%">Cooked it — confirm all ${chosen.length} rescues</button>`;
+  document.getElementById("cookedBtn").addEventListener("click",()=>{
+    const items=state.items.filter(it=>lastMeal&&lastMeal.includes(it.id)&&it.status!=="confirmed");
+    items.forEach(it=>confirmRescue(it,"cooked and rescued"));
+    picked.clear(); lastMeal=null;
+    out.innerHTML="<h3>Logged ✓</h3><p class='meta'>Those ingredients are now confirmed rescues in the impact dashboard.</p>";
+    save(); renderAll();
+  });
+}
+
+/* ---------- impact dashboard ---------- */
+function ledgerTotals(){
+  return state.ledger.reduce((a,e)=>({kg:a.kg+e.kg,co2:a.co2+e.co2,value:a.value+e.value}),
+    {kg:0,co2:0,value:0});
+}
+function weeklyBuckets(){
+  const now=Date.now(), buckets=[];
+  for(let w=5;w>=0;w--){
+    const end=now-(w-1)*7*DAY, start=now-(w+1)*7*DAY+ (w===5?0:0);
+    const from=now-(w+1)*7*DAY, to=now-w*7*DAY;
+    const rows=state.ledger.filter(e=>{const t=new Date(e.date).getTime();return t>from&&t<=to;});
+    buckets.push({label:w===0?"This week":"−"+w+" wk",
+      kg:rows.reduce((a,e)=>a+e.kg,0), co2:rows.reduce((a,e)=>a+e.co2,0)});
+  }
+  return buckets;
+}
+function renderImpact(){
+  const t=ledgerTotals(), n=state.ledger.length;
+  const meals=Math.round(t.kg/0.45);
+  document.getElementById("kpis").innerHTML=[
+    [t.kg.toFixed(1)+" kg","food rescued",n+" confirmed rescues"],
+    [t.co2.toFixed(0)+" kg","CO₂e avoided (est.)","≈ "+Math.round(t.co2/0.2)+" km not driven"],
+    [money(t.value),"grocery money saved","stays in student pockets"],
+    [Math.round(n/(n+(state.wasted||0))*100)+"%","rescue rate","confirmed vs expired/composted — losses counted too"]
+  ].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span><em>${k[2]}</em></div>`).join("");
+
+  const wk=weeklyBuckets(), max=Math.max(...wk.map(w=>Math.max(w.kg,w.co2)),1);
+  const W=640,H=250,base=205,top=24,bw=34,gap=(W-70)/6;
+  let bars="";
+  wk.forEach((w,i)=>{
+    const x=45+i*gap, h1=(w.kg/max)*(base-top), h2=(w.co2/max)*(base-top);
+    bars+=`<rect x="${x}" y="${base-h1}" width="${bw}" height="${h1}" rx="6" fill="#3f9663"/>
+      <rect x="${x+bw+5}" y="${base-h2}" width="${bw}" height="${h2}" rx="6" fill="#e8a13a"/>
+      <text x="${x+bw/2}" y="${base-h1-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#256b43">${w.kg.toFixed(1)}</text>
+      <text x="${x+bw+5+bw/2}" y="${base-h2-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#a86e12">${w.co2.toFixed(1)}</text>
+      <text x="${x+bw+2}" y="${base+22}" text-anchor="middle" font-size="12" fill="#6d7a67">${w.label}</text>`;
+  });
+  document.getElementById("weekChart").innerHTML=
+    `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly rescued kilograms and avoided CO2e">
+      <line x1="35" y1="${base}" x2="${W-15}" y2="${base}" stroke="#ddd5bd" stroke-width="2"/>${bars}</svg>`;
+
+  const byCat={}; state.ledger.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+e.kg);
+  const entries=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const totalKg=Math.max(t.kg,.01); let acc=0; const R=62,C=2*Math.PI*R;
+  const segs=entries.map(([cat,kg])=>{
+    const frac=kg/totalKg, seg=`<circle cx="90" cy="90" r="${R}" fill="none" stroke="${CATS[cat].color}"
+      stroke-width="26" stroke-dasharray="${frac*C} ${C}" stroke-dashoffset="${-acc*C}"
+      transform="rotate(-90 90 90)"/>`; acc+=frac; return seg;
+  }).join("");
+  document.getElementById("catChart").innerHTML=
+    `<div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+      <svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Rescued food by category">${segs}
+        <text x="90" y="86" text-anchor="middle" font-size="21" font-weight="900" fill="#1e2b1c">${t.kg.toFixed(1)} kg</text>
+        <text x="90" y="108" text-anchor="middle" font-size="12" fill="#6d7a67">rescued total</text></svg>
+      <div class="legend" style="flex-direction:column;gap:8px;margin:0">
+        ${entries.map(([cat,kg])=>`<span><i style="background:${CATS[cat].color}"></i>${CATS[cat].label} · ${kg.toFixed(1)} kg (${Math.round(kg/totalKg*100)}%)</span>`).join("")}
+      </div></div>`;
+
+  const byB={}; state.ledger.forEach(e=>byB[e.building]=(byB[e.building]||0)+e.kg);
+  const ranks=Object.entries(byB).sort((a,b)=>b[1]-a[1]);
+  const rmax=ranks.length?ranks[0][1]:1;
+  document.getElementById("leaderboard").innerHTML=ranks.map(([b,kg],i)=>
+    `<div class="rank"><span class="n">${i+1}</span>
+      <div><b>${esc(b)}${b===state.profile.building?" · you":""}</b>
+      <div class="barline"><i style="width:${kg/rmax*100}%"></i></div></div>
+      <small>${kg.toFixed(1)} kg</small></div>`).join("");
+  renderProjection();
+}
+function renderProjection(){
+  const students=+document.getElementById("adopt").value;
+  document.getElementById("adoptVal").textContent=students;
+  const t=ledgerTotals();
+  const co2PerKg=t.kg?t.co2/t.kg:2.2, valPerKg=t.kg?t.value/t.kg:10;
+  const kg=students*0.55*15; /* 0.55 kg per active student per week, 15-week term */
+  document.getElementById("projOut").innerHTML=
+    `One term at this adoption level rescues about <b>${Math.round(kg)} kg</b> of food,
+     avoids an estimated <b>${Math.round(kg*co2PerKg)} kg CO₂e</b> and keeps
+     <b>${money(kg*valPerKg)}</b> in students' pockets.
+     <span class="meta">Assumes 0.55 kg rescued per active student per week; CO₂e and value use this board's logged averages.</span>`;
+}
+
+/* ---------- profile / feed ---------- */
+function checkGroup(elId,values,selected){
+  document.getElementById(elId).innerHTML=values.map(v=>
+    `<label><input type="checkbox" value="${v}" ${selected.includes(v)?"checked":""}><span>${cap(v)}</span></label>`).join("");
+}
+function readChecks(elId){
+  return [...document.querySelectorAll("#"+elId+" input:checked")].map(i=>i.value);
+}
+function renderProfile(){
+  document.getElementById("pBuilding").value=state.profile.building;
+  document.getElementById("pDiet").value=state.profile.diet;
+  checkGroup("pAllergens",ALLERGENS,state.profile.allergens);
+  checkGroup("pLikes",Object.keys(CATS),state.profile.likes);
+  document.getElementById("feed").innerHTML=state.activity.map(a=>
+    `<div><i>${a.icon}</i><span>${a.text}<small>${esc(a.when)}</small></span></div>`).join("");
+}
+
+/* ---------- add / data ---------- */
+function addItem(){
+  const name=document.getElementById("fName").value.trim();
+  if(!name) return toast("Give the food a name first.");
+  const cat=document.getElementById("fCat").value;
+  const kg=clamp(+document.getElementById("fKg").value||0.4,0.05,20);
+  const diet=readChecks("fDiet");
+  if(diet.includes("vegan")&&!diet.includes("vegetarian")) diet.push("vegetarian");
+  state.items.unshift({
+    id:Date.now(),name,
+    qty:document.getElementById("fQty").value.trim()||"1 portion",
+    kg,value:clamp(+document.getElementById("fValue").value||0,0,200),
+    hours:+document.getElementById("fHours").value,cat,
+    allergens:readChecks("fAllergens"),diet,
+    owner:"You",
+    spot:document.getElementById("fSpot").value.trim()||state.profile.building+" · fridge",
+    kcal:Math.round(CATS[cat].kcal*kg*10),protein:Math.round(CATS[cat].protein*kg*10),
+    shared:true,status:"available",claimedBy:null,postedH:0,
+    storage:document.getElementById("fStorage").value,
+    sealed:document.getElementById("fSealed").value==="sealed",
+    expiresAt:Date.now()+(+document.getElementById("fHours").value)*3600000
+  });
+  logActivity("＋",`<b>You</b> posted ${esc(name)} to the board.`);
+  document.getElementById("fName").value="";
+  save(); renderAll();
+  toast(`Posted: ${name}. Neighbours who can eat it will see it ranked by risk.`);
+  document.getElementById("boardSec").scrollIntoView({behavior:"smooth"});
+}
+function download(filename,text,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type})); a.download=filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),800);
+}
+function exportCsv(){
+  const rows=[["date","food","category","kg","co2e_kg_est","value_cad","building"],
+    ...state.ledger.map(e=>[e.date,e.name,e.cat,e.kg,e.co2,e.value,e.building])];
+  download("secondserving-ledger.csv",
+    rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n"),"text/csv");
+  toast("Ledger exported as CSV.");
+}
+function importData(file){
+  file.text().then(text=>{
+    const data=JSON.parse(text);
+    if(!Array.isArray(data.items)||!Array.isArray(data.ledger)) throw new Error("shape");
+    if(data.items.some(i=>!i||typeof i.name!=="string"||!CATS[i.cat])) throw new Error("items");
+    state={...defaultState(0),...data};
+    picked.clear(); save(); renderAll();
+    toast("Data imported. Board re-matched to your profile.");
+  }).catch(()=>toast("That file is not a SecondServing export."));
+}
+
+/* ---------- wiring ---------- */
+function renderAll(){ syncHours(); renderBoard(); renderImpact(); renderProfile(); }
+setInterval(()=>{ syncHours(); renderBoard(); },60000); /* live countdowns */
+document.getElementById("board").addEventListener("click",e=>{
+  if(e.target.closest("[data-clear]")){
+    filter="all"; catFilter="all"; query="";
+    document.getElementById("q").value="";
+    document.querySelectorAll("#filters [data-f]").forEach(c=>c.classList.toggle("on",c.dataset.f==="all"));
+    document.querySelectorAll("#catFilters .chip").forEach(c=>c.classList.toggle("on",c.dataset.cat==="all"));
+    renderBoard(); return;
+  }
+  const b=e.target.closest("[data-act]"); if(b) boardAction(b.dataset.act,+b.dataset.id);
+});
+document.getElementById("pick").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pick]"); if(!b) return;
+  const id=+b.dataset.pick;
+  if(picked.has(id)) picked.delete(id);
+  else if(picked.size<5) picked.add(id);
+  else return toast("Five ingredients is plenty for one pan.");
+  renderPick();
+});
+document.getElementById("filters").addEventListener("click",e=>{
+  const b=e.target.closest("[data-f]"); if(!b) return;
+  filter=b.dataset.f;
+  document.querySelectorAll("#filters [data-f]").forEach(c=>c.classList.toggle("on",c===b));
+  renderBoard();
+});
+document.getElementById("catFilters").innerHTML=
+  `<button class="chip on" data-cat="all" type="button">All categories</button> `+
+  Object.entries(CATS).map(([k,v])=>`<button class="chip" data-cat="${k}" type="button">${v.label}</button>`).join(" ");
+document.getElementById("catFilters").addEventListener("click",e=>{
+  const b=e.target.closest("[data-cat]"); if(!b) return;
+  catFilter=b.dataset.cat;
+  document.querySelectorAll("#catFilters .chip").forEach(c=>c.classList.toggle("on",c===b));
+  renderBoard();
+});
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value.trim();renderBoard();});
+document.getElementById("sortSel").addEventListener("change",e=>{sortMode=e.target.value;renderBoard();});
+document.getElementById("addBtn").addEventListener("click",addItem);
+document.getElementById("autoPickBtn").addEventListener("click",autoPick);
+document.getElementById("autoMealBtn").addEventListener("click",autoPick);
+document.getElementById("makeMealBtn").addEventListener("click",makeMeal);
+document.getElementById("adopt").addEventListener("input",renderProjection);
+document.getElementById("saveProfileBtn").addEventListener("click",()=>{
+  state.profile={
+    building:document.getElementById("pBuilding").value,
+    diet:document.getElementById("pDiet").value,
+    allergens:readChecks("pAllergens"), likes:readChecks("pLikes")
+  };
+  save(); renderAll();
+  const safe=state.items.filter(it=>it.owner!=="You"&&it.status==="available"&&match(it).safe).length;
+  toast(`Profile saved. ${safe} safe matches on the board right now.`);
+  document.getElementById("boardSec").scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("scenarioBtn").addEventListener("click",()=>{
+  const keepProfile=state.profile, next=(state.scenario||0)+1;
+  state=defaultState(next); state.profile=keepProfile;
+  picked.clear(); lastMeal=null;
+  document.getElementById("mealOut").style.display="none";
+  save(); renderAll(); toast("New demo scenario generated: fresh board, 6 weeks of history.");
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  state=defaultState(0); picked.clear(); lastMeal=null;
+  document.getElementById("mealOut").style.display="none";
+  save(); renderAll(); toast("Demo reset to the original scenario.");
+});
+document.getElementById("exportCsvBtn").addEventListener("click",exportCsv);
+document.getElementById("exportJsonBtn").addEventListener("click",()=>{
+  download("secondserving-data.json",JSON.stringify(state,null,2),"application/json");
+  toast("Full data exported as JSON.");
+});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",e=>{
+  if(e.target.files[0]) importData(e.target.files[0]); e.target.value="";
+});
+const dlg=document.getElementById("howDlg");
+document.getElementById("howBtn").addEventListener("click",()=>dlg.showModal());
+document.getElementById("howClose").addEventListener("click",()=>dlg.close());
+checkGroup("fAllergens",ALLERGENS,[]);
+save(); renderAll();
+</script>
+</body>
+</html>
