@@ -23,7 +23,7 @@ SecondServing is a dorm food-rescue board with a complete loop: **post → match
 
 ## Run it
 
-Live demo (GitHub Pages, deployed from this repo): https://hefuqiang061101.github.io/second-serving/ — if it 404s, enable Settings → Pages → Source: GitHub Actions once.
+Live demo (GitHub Pages, deployed from this repo): https://hefuqiang061101.github.io/second-serving/ — if it 404s, enable Settings → Pages → Deploy from a branch → main / (root) once.
 
 Or open `index.html` in any browser. No build step, no dependencies. Judges: press **▶ 60-second judge tour** on the hero for the four judging beats.
 
@@ -36,7 +36,7 @@ python3 -m http.server 8000
 
 ## Tests
 
-Core logic (risk scoring, allergen hard filter, pickup state machine, meal combination search, rescue-rate accounting, XSS escaping, safety tags, ledger maths, recipe generation) is covered by 14 headless tests, run in CI on every push (`.github/workflows/test.yml`):
+Core logic (risk scoring, allergen hard filter, pickup state machine, meal combination search, rescue-rate accounting, XSS escaping, safety tags, ledger maths, recipe generation) is covered by 14 headless tests:
 
 ```bash
 node tests/logic.test.mjs
