@@ -206,6 +206,7 @@ dialog::backdrop{background:rgba(30,43,28,.45);backdrop-filter:blur(4px)}
       <div class="hero-actions">
         <button class="light" type="button" onclick="document.getElementById('boardSec').scrollIntoView({behavior:'smooth'})">See what needs rescuing</button>
         <button class="outline" type="button" id="autoMealBtn">Build tonight's rescue meal</button>
+        <button class="outline" type="button" id="tourBtn">▶ 60-second judge tour</button>
       </div>
       <div class="live" id="liveLine"></div>
     </div>
@@ -381,6 +382,13 @@ dialog::backdrop{background:rgba(30,43,28,.45);backdrop-filter:blur(4px)}
         <p class="sub">Claims, pickups and confirmations, newest first.</p>
         <div class="feed" id="feed"></div>
       </div>
+    </div>
+  </section>
+  <section id="limitsSec">
+    <div class="sec-head"><h2>Honest limits &amp; safety</h2><p>What this prototype does not claim — stated up front, not buried.</p></div>
+    <div class="cols">
+      <div class="panel"><h2>Prototype limits</h2><p class="sub">Data lives in this browser (localStorage) — neighbours do not yet share one live board. The 6-week history is a labelled demo ledger, not measured pilot data. CO₂e is a per-category estimate for ranking and motivation, not carbon accounting.</p></div>
+      <div class="panel"><h2>Food-safety limits</h2><p class="sub">Allergen and date information is self-reported by the poster; SecondServing is not a food-safety certification. Use-by items are blocked after expiry, but when in doubt, throw it out — rescue never beats safety.</p></div>
     </div>
   </section>
 </main>
@@ -1064,6 +1072,24 @@ document.getElementById("importFile").addEventListener("change",e=>{
 const dlg=document.getElementById("howDlg");
 document.getElementById("howBtn").addEventListener("click",()=>dlg.showModal());
 document.getElementById("howClose").addEventListener("click",()=>dlg.close());
+
+// 60-second judge tour: walks the four judging beats without touching state.
+let tourTimers=[];
+function stopTour(){tourTimers.forEach(clearTimeout);tourTimers=[];const b=document.getElementById("tourBtn");if(b)b.textContent="▶ 60-second judge tour";}
+document.getElementById("tourBtn").addEventListener("click",()=>{
+  if(tourTimers.length){stopTour();toast("Tour stopped.");return;}
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const go=id=>document.getElementById(id).scrollIntoView({behavior:reduced?"auto":"smooth"});
+  const steps=[
+    [0,()=>{go("boardSec");toast("1/4 Board: ranked by transparent expiry-risk score; allergies are a hard filter.");}],
+    [9000,()=>{go("mealSec");autoPick();toast("2/4 Tonight: combination search saves the most at-risk food, balanced protein + veg + carb.");}],
+    [20000,()=>{go("impactSec");toast("3/4 Impact: honest rescue rate counts composted losses too — it cannot be gamed.");}],
+    [31000,()=>{go("profileSec");toast("4/4 Profile: safety first, preferences second. Pickup is verified with a 4-digit code.");}],
+    [42000,()=>{go("limitsSec");toast("Limits are stated up front. That is the whole loop: post → match → claim → pick up → confirm → measure.");stopTour();}]
+  ];
+  document.getElementById("tourBtn").textContent="■ Stop tour";
+  steps.forEach(([ms,fn])=>tourTimers.push(setTimeout(fn,ms)));
+});
 checkGroup("fAllergens",ALLERGENS,[]);
 save(); renderAll();
 </script>

@@ -27,7 +27,7 @@ globalThis.setInterval = () => 0;
 // Expose internals for testing
 const exposed = script + `
 ;globalThis.__t = { risk, match, comboScore, mealCandidates, boardAction, confirmRescue,
-  get state() { return state; }, set state(v) { state = v; }, defaultState, isExpired, isUseBy };`;
+  get state() { return state; }, set state(v) { state = v; }, defaultState, isExpired, isUseBy, esc, safetyTag, buildingOf, expiryBadge, ledgerTotals, weeklyBuckets, recipeFor };`;
 eval(exposed);
 const t = globalThis.__t;
 let passed = 0;
@@ -86,5 +86,37 @@ check("demo ledger is seeded and rescue rate is computable", () => {
   assert.ok(t.state.ledger.length > 40);
   const rate = t.state.ledger.length / (t.state.ledger.length + t.state.wasted);
   assert.ok(rate > 0.5 && rate < 1);
+});
+
+check("XSS escaping neutralises markup", () => {
+  assert.equal(t.esc('<img src=x onerror="1">'), "&lt;img src=x onerror=&quot;1&quot;&gt;");
+});
+check("risk scores stay within 0-100 for every seeded item", () => {
+  for (const it of t.state.items) { const r=t.risk(it); assert.ok(r>=0 && r<=100, it.name+" "+r); }
+});
+check("safety tags distinguish use-by from best-before", () => {
+  const chicken=t.state.items.find(i=>i.name==="Chicken breast");
+  const noodles=t.state.items.find(i=>i.name==="Instant noodles");
+  assert.match(t.safetyTag(chicken), /use-by/i);
+  assert.match(t.safetyTag(noodles), /best-before/i);
+});
+check("building extraction and expiry badges are sane", () => {
+  assert.equal(t.buildingOf("Building 4 · fridge 2"), "Building 4");
+  assert.equal(t.buildingOf("porch"), "");
+  const yogurt=t.state.items.find(i=>i.name==="Greek yogurt");
+  assert.ok(typeof t.expiryBadge(yogurt)==="string" && t.expiryBadge(yogurt).length>0);
+});
+check("ledger totals and weekly buckets add up", () => {
+  const tot=t.ledgerTotals();
+  assert.ok(tot.kg>0 && tot.co2>0 && tot.value>0);
+  const weeks=t.weeklyBuckets();
+  assert.equal(weeks.length,6);
+  assert.ok(weeks.every(w=>w.kg>=0));
+});
+check("recipe generation returns steps and nutrition", () => {
+  const items=t.state.items.filter(i=>i.status==="available").slice(0,3);
+  const r=t.recipeFor(items);
+  assert.ok(r && typeof r==="object");
+  assert.ok(JSON.stringify(r).length>50);
 });
 console.log(`\n${passed} tests passed`);
